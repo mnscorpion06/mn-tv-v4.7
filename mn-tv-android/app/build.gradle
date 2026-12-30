@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.mntv.launcher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.mntv.launcher"
+        minSdk 26
+        targetSdk 34
+        versionCode 47
+        versionName "4.7"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../mn-tv-release.jks")
+            storePassword "mntvrelease"
+            keyAlias "mntv"
+            keyPassword "mntvrelease"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

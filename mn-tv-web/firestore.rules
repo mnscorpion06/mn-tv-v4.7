@@ -1,0 +1,309 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAvatarId(val) {
+      return val is string && val.size() >= 1 && val.size() <= 40 && val.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function hasValidParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 64));
+    }
+
+    function isValidUserLauncherConfig(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'launcherStyle',
+        'iconStyle',
+        'backdropStyle',
+        'heroSourceFilter',
+        'showHero',
+        'showSeriesRow',
+        'showAppsRow',
+        'showClockStatus',
+        'uiSoundsEnabled',
+        'activeProfileId',
+        'pinnedAppIds',
+        'hiddenAppIds',
+        'appOrderIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'launcherStyle',
+        'iconStyle',
+        'backdropStyle',
+        'heroSourceFilter',
+        'showHero',
+        'showSeriesRow',
+        'showAppsRow',
+        'showClockStatus',
+        'uiSoundsEnabled',
+        'activeProfileId',
+        'pinnedAppIds',
+        'hiddenAppIds',
+        'appOrderIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == request.auth.uid &&
+      data.ownerId == userId &&
+      isValidId(data.ownerId) &&
+      data.launcherStyle is string &&
+      data.launcherStyle.size() <= 32 &&
+      data.launcherStyle in ['MN TV Cinema', 'Minimal Grid', 'Focus Row'] &&
+      data.iconStyle is string &&
+      data.iconStyle.size() <= 32 &&
+      data.iconStyle in ['Brand Cards', 'Monochrome', 'Glass Tiles'] &&
+      data.backdropStyle is string &&
+      data.backdropStyle.size() <= 32 &&
+      data.backdropStyle in ['Dynamic Glow', 'Pure Obsidian', 'Ambient Blur'] &&
+      data.heroSourceFilter is string &&
+      data.heroSourceFilter.size() <= 32 &&
+      data.heroSourceFilter in ['Nuvio TV • Movies', 'Series Only', 'Movies Only'] &&
+      data.showHero is bool &&
+      data.showSeriesRow is bool &&
+      data.showAppsRow is bool &&
+      data.showClockStatus is bool &&
+      data.uiSoundsEnabled is bool &&
+      data.activeProfileId is string &&
+      data.activeProfileId.size() <= 64 &&
+      isValidId(data.activeProfileId) &&
+      isBoundedStringList(data.pinnedAppIds, 12) &&
+      isBoundedStringList(data.hiddenAppIds, 12) &&
+      isBoundedStringList(data.appOrderIds, 12) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidHouseholdProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'name',
+        'avatarTone',
+        'isKids',
+        'watchLaterIds',
+        'progressMap',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'name',
+        'avatarId',
+        'avatarTone',
+        'isKids',
+        'watchLaterIds',
+        'progressMap',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == request.auth.uid &&
+      data.ownerId == userId &&
+      isValidId(data.ownerId) &&
+      data.name is string &&
+      data.name.size() >= 1 &&
+      data.name.size() <= 40 &&
+      (!('avatarId' in data) || isValidAvatarId(data.avatarId)) &&
+      data.avatarTone is string &&
+      data.avatarTone.size() <= 16 &&
+      data.avatarTone in ['none', 'cobalt', 'emerald', 'amber', 'violet', 'rose'] &&
+      data.isKids is bool &&
+      isBoundedStringList(data.watchLaterIds, 50) &&
+      data.progressMap is map &&
+      data.progressMap.keys().size() <= 50 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomHomeRow(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'title',
+        'filterGenre',
+        'filterType',
+        'enabled',
+        'order',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'title',
+        'filterGenre',
+        'filterType',
+        'enabled',
+        'order',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == request.auth.uid &&
+      data.ownerId == userId &&
+      isValidId(data.ownerId) &&
+      data.title is string &&
+      data.title.size() >= 1 &&
+      data.title.size() <= 50 &&
+      data.filterGenre is string &&
+      data.filterGenre.size() <= 24 &&
+      data.filterGenre in ['All', 'Drama', 'Action', 'Comedy', 'Sci-Fi', 'Animation', 'Thriller'] &&
+      data.filterType is string &&
+      data.filterType.size() <= 16 &&
+      data.filterType in ['all', 'movie', 'series'] &&
+      data.enabled is bool &&
+      data.order is int &&
+      data.order >= 0 &&
+      data.order <= 20 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserLauncherConfig(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserLauncherConfig(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'launcherStyle',
+            'iconStyle',
+            'backdropStyle',
+            'heroSourceFilter',
+            'showHero',
+            'showSeriesRow',
+            'showAppsRow',
+            'showClockStatus',
+            'uiSoundsEnabled',
+            'activeProfileId',
+            'pinnedAppIds',
+            'hiddenAppIds',
+            'appOrderIds',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /profiles/{profileId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(profileId) && hasValidParentUser(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid && hasValidParentUser(userId);
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(profileId) &&
+          isValidHouseholdProfile(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(profileId) &&
+          isValidHouseholdProfile(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId) &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'avatarId',
+              'avatarTone',
+              'isKids',
+              'watchLaterIds',
+              'progressMap',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(profileId) && hasValidParentUser(userId);
+      }
+
+      match /customRows/{rowId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(rowId) && hasValidParentUser(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid && hasValidParentUser(userId);
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(rowId) &&
+          isValidCustomHomeRow(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(rowId) &&
+          isValidCustomHomeRow(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId) &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'filterGenre',
+              'filterType',
+              'enabled',
+              'order',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(rowId) && hasValidParentUser(userId);
+      }
+    }
+  }
+}

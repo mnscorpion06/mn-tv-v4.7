@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserLauncherConfig": {
+      "title": "UserLauncherConfig",
+      "description": "Owner-scoped MN TV launcher appearance, layout visibility, and app ordering preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "launcherStyle": {
+          "type": "string",
+          "enum": ["MN TV Cinema", "Minimal Grid", "Focus Row"],
+          "maxLength": 32,
+          "description": "Active launcher density preset."
+        },
+        "iconStyle": {
+          "type": "string",
+          "enum": ["Brand Cards", "Monochrome", "Glass Tiles"],
+          "maxLength": 32,
+          "description": "Visual treatment for app icons."
+        },
+        "backdropStyle": {
+          "type": "string",
+          "enum": ["Dynamic Glow", "Pure Obsidian", "Ambient Blur"],
+          "maxLength": 32,
+          "description": "Hero backdrop visual treatment."
+        },
+        "heroSourceFilter": {
+          "type": "string",
+          "enum": ["Nuvio TV • Movies", "Series Only", "Movies Only"],
+          "maxLength": 32,
+          "description": "Content filter for the Home hero carousel."
+        },
+        "showHero": {
+          "type": "boolean",
+          "description": "Whether the Hero Spotlight is visible on Home."
+        },
+        "showSeriesRow": {
+          "type": "boolean",
+          "description": "Whether the Trending TV Series row is visible on Home."
+        },
+        "showAppsRow": {
+          "type": "boolean",
+          "description": "Whether the Your Apps row is visible on Home."
+        },
+        "showClockStatus": {
+          "type": "boolean",
+          "description": "Whether the live top-bar clock and Wi-Fi status indicators are visible."
+        },
+        "uiSoundsEnabled": {
+          "type": "boolean",
+          "description": "Whether synthesized TV navigation chimes are enabled."
+        },
+        "activeProfileId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Currently selected household profile ID."
+        },
+        "pinnedAppIds": {
+          "type": "array",
+          "description": "Ordered list of up to 12 app IDs pinned to the Home row."
+        },
+        "hiddenAppIds": {
+          "type": "array",
+          "description": "List of up to 12 app IDs hidden from the Apps drawer."
+        },
+        "appOrderIds": {
+          "type": "array",
+          "description": "Custom display order of up to 12 installed app IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when config was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest config update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "launcherStyle",
+        "iconStyle",
+        "backdropStyle",
+        "heroSourceFilter",
+        "showHero",
+        "showSeriesRow",
+        "showAppsRow",
+        "showClockStatus",
+        "uiSoundsEnabled",
+        "activeProfileId",
+        "pinnedAppIds",
+        "hiddenAppIds",
+        "appOrderIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HouseholdProfile": {
+      "title": "HouseholdProfile",
+      "description": "Individual household viewer profile with isolated watch later list and playback progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the household account owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display name of the viewer profile."
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Selected illustrated avatar ID from the 56-avatar gallery."
+        },
+        "avatarTone": {
+          "type": "string",
+          "enum": ["none", "cobalt", "emerald", "amber", "violet", "rose"],
+          "maxLength": 16,
+          "description": "Avatar accent palette."
+        },
+        "isKids": {
+          "type": "boolean",
+          "description": "Whether this profile filters to family-friendly titles."
+        },
+        "watchLaterIds": {
+          "type": "array",
+          "description": "Up to 50 media IDs bookmarked to Watch Later."
+        },
+        "progressMap": {
+          "type": "object",
+          "description": "Map of media ID to watched percentage (0-100), up to 50 entries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "avatarTone",
+        "isKids",
+        "watchLaterIds",
+        "progressMap",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomHomeRow": {
+      "title": "CustomHomeRow",
+      "description": "User-defined custom media shelf displayed on the MN TV Home screen.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Shelf display title."
+        },
+        "filterGenre": {
+          "type": "string",
+          "enum": ["All", "Drama", "Action", "Comedy", "Sci-Fi", "Animation", "Thriller"],
+          "maxLength": 24,
+          "description": "Genre filter for titles shown in this row."
+        },
+        "filterType": {
+          "type": "string",
+          "enum": ["all", "movie", "series"],
+          "maxLength": 16,
+          "description": "Media type filter for this row."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this custom shelf is visible on Home."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Sort index (0-20) controlling row order on Home."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the custom row was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest custom row update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "filterGenre",
+        "filterType",
+        "enabled",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserLauncherConfig" },
+      "description": "Owner-scoped MN TV launcher configuration document."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/HouseholdProfile" },
+      "description": "Household viewer profiles with isolated watch later lists and playback progress."
+    },
+    "/users/{userId}/customRows/{rowId}": {
+      "schema": { "$ref": "#/entities/CustomHomeRow" },
+      "description": "User-created custom content shelves displayed on the Home screen."
+    }
+  }
+}
